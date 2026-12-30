@@ -68,12 +68,14 @@ private:
             }
 
             char edgeChar = text[activeEdge];
-            auto it = nodes[activeNode].edges.find(edgeChar);
+            auto it = nodes[activeNode].edges.find(edgeChar); // it = iterator
 
             if (it == nodes[activeNode].edges.end()) {
                 // Правило 2 (без расщепления): ребра по edgeChar нет — создаём лист.
-                int leaf = CreateNode(phase, INF);
-                nodes[activeNode].edges[edgeChar] = leaf;
+                int leaf = CreateNode(phase, INF); // сразу до $ добавляем
+                nodes[activeNode].edges[edgeChar] = leaf; 
+                // теперь знаем, что из activeNode есть ребро с первой 
+                // буквой edgeChar, и оно ведёт в leaf (новосозданная нода)
 
                 if (lastNewNode != -1) {
                     nodes[lastNewNode].suffixLink = activeNode;
@@ -93,19 +95,22 @@ private:
 
                 // Правило 3 (стоп-правило): нужный символ уже есть на ребре —
                 // значит текущий и все более короткие суффиксы фазы уже в дереве.
-                if (text[nodes[next].start + activeLength] == text[phase]) {
+                // (при activeLength == 0 (edgeChar == text[phase]) проверка всегда TRUE)
+                if (text[nodes[next].start + activeLength] == text[phase]) { 
                     if (lastNewNode != -1) {
                         nodes[lastNewNode].suffixLink = activeNode;
                         lastNewNode = -1;
                     }
                     ++activeLength;
-                    break;
+                    break; // remaining НЕ минусанулся
                 }
 
                 // Правило 2 (с расщеплением ребра): вставляем внутреннюю вершину split
                 // и подвешиваем к ней новый лист и оставшуюся часть старого ребра.
                 int split = CreateNode(nodes[next].start, nodes[next].start + activeLength - 1);
-                nodes[activeNode].edges[edgeChar] = split;
+                // -1, т.к. [start, end] - значит, если activeLength = 1, нам нужно взять не [start, start+1],
+                // а [start,start] - один символ
+                nodes[activeNode].edges[edgeChar] = split; // заменили
 
                 int leaf = CreateNode(phase, INF);
                 nodes[split].edges[text[phase]] = leaf;
@@ -144,7 +149,7 @@ public:
         text += SENTINEL;
 
         // В суффиксном дереве строки длины M не более 2M вершин.
-        nodes.reserve(2 * text.size());
+        nodes.reserve(2 * text.size() - 1); // так можно, т.к. не бывает строки чисто с $, иначе было бы 2*0 - 1 = -1
         nodes.emplace_back(-1, -1, 0);
 
         int totalLen = text.size();

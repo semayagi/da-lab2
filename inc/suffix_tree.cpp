@@ -120,7 +120,7 @@ public:
         text += s;
         text += SENTINEL;
 
-        nodes.reserve(2 * text.size());
+        nodes.reserve(2 * text.size() - 1); 
         nodes.emplace_back(-1, -1, 0);
 
         int totalLen = text.size();
